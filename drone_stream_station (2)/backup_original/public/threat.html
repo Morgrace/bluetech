@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Threat Detection - ISR C&C</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            fontFamily: { sans: ["Inter", "sans-serif"] },
+            colors: {
+              primary: "#2563eb",
+              secondary: "#64748b",
+              accent: "#0f172a",
+              darkbg: "#0a0a0a", // main page background
+              graybg: "#1f1f1f", // secondary bg (cards, panels)
+              card: "#171717", // panels, cards
+            },
+          },
+        },
+      };
+    </script>
+
+    <link rel="stylesheet" href="style.css" />
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+      rel="stylesheet"
+    />
+  </head>
+
+  <body class="bg-darkbg text-gray-100 transition-colors duration-300">
+    <!-- Sidebar -->
+    <aside
+      class="fixed inset-y-0 left-0 w-64 bg-card border-r border-gray-800 flex flex-col"
+    >
+      <div
+        class="flex items-center justify-between h-16 px-4 border-b border-gray-800"
+      >
+        <h1 class="text-lg font-bold text-sky-400">
+          <i class="fas fa-satellite-dish mr-2"></i>ISR C&C
+        </h1>
+      </div>
+
+      <nav class="mt-4 flex-1 space-y-1">
+        <a
+          href="dashboard.html"
+          class="flex items-center px-4 py-3 hover:bg-graybg"
+          ><i class="fas fa-tachometer-alt mr-3"></i> Dashboard</a
+        >
+
+        <a href="index.html" class="flex items-center px-4 py-3 hover:bg-graybg"
+          ><i class="fas fa-video mr-3"></i> Live Feeds</a
+        >
+
+        <a
+          href="geospatial.html"
+          class="flex items-center px-4 py-3 hover:bg-graybg"
+          ><i class="fas fa-globe mr-3"></i> Geospatial Map</a
+        >
+
+        <a
+          href="incident.html"
+          class="flex items-center px-4 py-3 hover:bg-graybg"
+          ><i class="fas fa-exclamation-triangle mr-3"></i> Incidents</a
+        >
+
+        <a
+          href="threats.html"
+          class="flex items-center px-4 py-3 bg-graybg border-l-2 border-sky-500"
+          ><i class="fas fa-bullseye mr-3"></i> Threat Detection</a
+        >
+
+        <a
+          href="aiDetection.html"
+          class="flex items-center px-4 py-3 hover:bg-graybg"
+          ><i class="fas fa-brain mr-3"></i> AI Detection</a
+        >
+
+        <a
+          href="analytics.html"
+          class="flex items-center px-4 py-3 hover:bg-graybg"
+          ><i class="fas fa-chart-line mr-3"></i> Analytics</a
+        >
+
+        <a
+          href="reports.html"
+          class="flex items-center px-4 py-3 hover:bg-graybg"
+          ><i class="fas fa-file-alt mr-3"></i> Reports</a
+        >
+
+        <a href="users.html" class="flex items-center px-4 py-3 hover:bg-graybg"
+          ><i class="fas fa-users mr-3"></i> User Management</a
+        >
+
+        <a href="logs.html" class="flex items-center px-4 py-3 hover:bg-graybg"
+          ><i class="fas fa-terminal mr-3"></i> System Logs</a
+        >
+      </nav>
+
+      <div class="p-4 border-t border-gray-800">
+        <p class="text-sm text-gray-400">
+          John Doe<br /><span class="text-xs">Admin</span>
+        </p>
+        <a href="#" class="text-xs text-red-500 mt-2 inline-block"
+          ><i class="fas fa-sign-out-alt"></i> Sign Out</a
+        >
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div id="main-content" class="lg:ml-64 transition-all duration-300">
+      <!-- Header -->
+      <header id="header" class="bg-card shadow-sm border-b border-gray-700">
+        <div class="flex items-center justify-between h-16 px-4">
+          <div class="flex items-center">
+            <button
+              id="toggleSidebar"
+              class="lg:hidden p-2 rounded-md hover:bg-darkbg transition-colors mr-4"
+            >
+              <svg
+                class="w-6 h-6"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M4 6h16M4 12h16M4 18h16"
+                ></path>
+              </svg>
+            </button>
+            <h2 class="font-semibold text-2xl">AI Threat Detection</h2>
+          </div>
+
+          <div class="flex items-center space-x-3">
+            <button
+              class="px-3 py-2 text-sm border border-gray-600 rounded-md hover:bg-graybg transition-colors"
+            >
+              <i class="fas fa-brain mr-2"></i>AI Settings
+            </button>
+            <button
+              class="px-3 py-2 text-sm border border-gray-600 rounded-md hover:bg-graybg transition-colors"
+            >
+              <i class="fas fa-filter mr-2"></i>Advanced Filters
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content Area -->
+      <div class="p-6 space-y-6">
+        <!-- Statistics Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-6">
+          <div class="bg-card p-6 rounded-lg border border-gray-800">
+            <div class="flex items-center space-x-4">
+              <div class="p-3 bg-blue-500 bg-opacity-10 rounded-lg">
+                <i class="fas fa-shield-alt text-blue-500 text-xl"></i>
+              </div>
+              <div>
+                <p class="text-2xl font-bold text-gray-100" id="totalThreats">
+                  47
+                </p>
+                <p class="text-sm text-gray-400">Total Threats</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-card p-6 rounded-lg border border-gray-800">
+            <div class="flex items-center space-x-4">
+              <div class="p-3 bg-green-500 bg-opacity-10 rounded-lg">
+                <i class="fas fa-check-circle text-green-500 text-xl"></i>
+              </div>
+              <div>
+                <p
+                  class="text-2xl font-bold text-gray-100"
+                  id="verifiedThreats"
+                >
+                  23
+                </p>
+                <p class="text-sm text-gray-400">Verified</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-card p-6 rounded-lg border border-gray-800">
+            <div class="flex items-center space-x-4">
+              <div class="p-3 bg-orange-500 bg-opacity-10 rounded-lg">
+                <i class="fas fa-times-circle text-orange-500 text-xl"></i>
+              </div>
+              <div>
+                <p class="text-2xl font-bold text-gray-100" id="pendingThreats">
+                  24
+                </p>
+                <p class="text-sm text-gray-400">Pending</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-card p-6 rounded-lg border border-gray-800">
+            <div class="flex items-center space-x-4">
+              <div class="p-3 bg-purple-500 bg-opacity-10 rounded-lg">
+                <i class="fas fa-brain text-purple-500 text-xl"></i>
+              </div>
+              <div>
+                <p class="text-2xl font-bold text-gray-100" id="highConfidence">
+                  31
+                </p>
+                <p class="text-sm text-gray-400">High Confidence</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-card p-6 rounded-lg border border-gray-800">
+            <div class="flex items-center space-x-4">
+              <div class="p-3 bg-red-500 bg-opacity-10 rounded-lg">
+                <i class="fas fa-chart-line text-red-500 text-xl"></i>
+              </div>
+              <div>
+                <p class="text-2xl font-bold text-gray-100" id="todayThreats">
+                  8
+                </p>
+                <p class="text-sm text-gray-400">Today</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filters and Search -->
+        <div class="bg-card p-4 rounded-lg border border-gray-800">
+          <div
+            class="flex flex-col sm:flex-row items-start sm:items-center space-y-4 sm:space-y-0 sm:space-x-6"
+          >
+            <!-- Search -->
+            <div class="flex-1 min-w-0">
+              <div class="relative">
+                <i
+                  class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"
+                ></i>
+                <input
+                  type="text"
+                  placeholder="Search threats by description or type..."
+                  id="searchInput"
+                  class="w-full pl-10 pr-4 py-2 bg-darkbg border border-gray-600 rounded-md text-gray-300 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+            </div>
+
+            <!-- Status Filter -->
+            <div class="flex items-center space-x-2">
+              <label class="text-sm font-medium whitespace-nowrap text-gray-300"
+                >Status:</label
+              >
+              <select
+                id="statusFilter"
+                class="w-32 px-3 py-2 bg-darkbg border border-gray-600 rounded-md text-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                <option value="all">All Status</option>
+                <option value="verified">Verified</option>
+                <option value="pending">Pending</option>
+              </select>
+            </div>
+
+            <!-- Type Filter -->
+            <div class="flex items-center space-x-2">
+              <label class="text-sm font-medium whitespace-nowrap text-gray-300"
+                >Type:</label
+              >
+              <select
+                id="typeFilter"
+                class="w-48 px-3 py-2 bg-darkbg border border-gray-600 rounded-md text-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                <option value="all">All Types</option>
+                <option value="HUMAN_DETECTION">Human Detection</option>
+                <option value="VEHICLE_DETECTION">Vehicle Detection</option>
+                <option value="BOAT_DETECTION">Boat Detection</option>
+                <option value="WEAPON_DETECTION">Weapon Detection</option>
+                <option value="SUSPICIOUS_BEHAVIOR">Suspicious Behavior</option>
+                <option value="UNAUTHORIZED_ENTRY">Unauthorized Entry</option>
+                <option value="CROWD_FORMATION">Crowd Formation</option>
+                <option value="ABANDONED_OBJECT">Abandoned Object</option>
+                <option value="PIPELINE_DAMAGE">Pipeline Damage</option>
+                <option value="LEAK_DETECTION">Leak Detection</option>
+                <option value="EXCAVATION_ACTIVITY">Excavation Activity</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Threats List -->
+        <div class="bg-card rounded-lg border border-gray-800">
+          <div class="p-4 border-b border-gray-800">
+            <h3 class="text-lg font-semibold flex items-center">
+              <i class="fas fa-shield-alt text-blue-500 mr-2"></i>
+              <span>Detected Threats (<span id="threatCount">47</span>)</span>
+            </h3>
+          </div>
+
+          <div class="p-4">
+            <div class="space-y-4" id="threatsList">
+              <!-- Sample Threat 1 -->
+              <div
+                class="p-4 rounded-lg border bg-red-500 bg-opacity-5 border-red-500 border-opacity-20 hover:shadow-md cursor-pointer transition-all duration-200"
+              >
+                <div class="flex items-start justify-between space-x-4">
+                  <div class="flex-1 space-y-3">
+                    <div class="flex items-start justify-between">
+                      <div class="space-y-2">
+                        <div class="flex items-center space-x-3">
+                          <h3 class="font-semibold text-gray-100">
+                            Weapon Detection
+                          </h3>
+                          <span
+                            class="text-xs bg-red-500 text-white px-2 py-1 rounded"
+                            >WEAPON_DETECTION</span
+                          >
+                          <span
+                            class="text-xs bg-orange-500 text-white px-2 py-1 rounded"
+                            >Pending</span
+                          >
+                          <div class="text-sm font-mono text-red-400">
+                            87.3% confidence
+                          </div>
+                        </div>
+                        <p class="text-sm text-gray-400">
+                          Potential firearm detected in individual's possession
+                          near facility perimeter
+                        </p>
+                      </div>
+                      <button
+                        class="p-2 hover:bg-graybg rounded-md transition-colors"
+                      >
+                        <i class="fas fa-eye text-gray-400"></i>
+                      </button>
+                    </div>
+
+                    <div
+                      class="flex items-center space-x-6 text-xs text-gray-500"
+                    >
+                      <div class="flex items-center space-x-1">
+                        <i class="fas fa-clock"></i>
+                        <span>23m ago</span>
+                      </div>
+                      <div class="flex items-center space-x-1">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>6.4238, 3.4219</span>
+                      </div>
+                      <div class="flex items-center space-x-1">
+                        <i class="fas fa-video"></i>
+                        <span>Video Source: cam-0183</span>
+                      </div>
+                      <div class="flex items-center space-x-1">
+                        <i class="fas fa-brain"></i>
+                        <span>AI Detection</span>
+                      </div>
+                    </div>
+
+                    <div class="flex items-center space-x-2 pt-2">
+                      <button
+                        class="px-3 py-1 text-sm border border-green-600 text-green-600 rounded hover:bg-green-600 hover:text-white transition-colors"
+                      >
+                        <i class="fas fa-check-circle mr-1"></i>Verify Threat
+                      </button>
+                      <button
+                        class="px-3 py-1 text-sm border border-red-600 text-red-600 rounded hover:bg-red-600 hover:text-white transition-colors"
+                      >
+                        <i class="fas fa-times-circle mr-1"></i>Dismiss
+                      </button>
+                      <button
+                        class="px-3 py-1 text-sm border border-gray-600 text-gray-300 rounded hover:bg-gray-600 hover:text-white transition-colors"
+                      >
+                        <i class="fas fa-exclamation-triangle mr-1"></i>Create
+                        Incident
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Sample Threat 2 -->
+              <div
+                class="p-4 rounded-lg border bg-green-500 bg-opacity-5 border-green-500 border-opacity-20 hover:shadow-md cursor-pointer transition-all duration-200"
+              >
+                <div class="flex items-start justify-between space-x-4">
+                  <div class="flex-1 space-y-3">
+                    <div class="flex items-start justify-between">
+                      <div class="space-y-2">
+                        <div class="flex items-center space-x-3">
+                          <h3 class="font-semibold text-gray-100">
+                            Unauthorized Entry
+                          </h3>
+                          <span
+                            class="text-xs bg-purple-500 text-white px-2 py-1 rounded"
+                            >UNAUTHORIZED_ENTRY</span
+                          >
+                          <span
+                            class="text-xs bg-green-500 text-white px-2 py-1 rounded"
+                            >Verified</span
+                          >
+                          <div class="text-sm font-mono text-green-400">
+                            94.1% confidence
+                          </div>
+                        </div>
+                        <p class="text-sm text-gray-400">
+                          Individual breached secured perimeter via fence
+                          section at checkpoint Alpha-7
+                        </p>
+                      </div>
+                      <button
+                        class="p-2 hover:bg-graybg rounded-md transition-colors"
+                      >
+                        <i class="fas fa-eye text-gray-400"></i>
+                      </button>
+                    </div>
+
+                    <div
+                      class="flex items-center space-x-6 text-xs text-gray-500"
+                    >
+                      <div class="flex items-center space-x-1">
+                        <i class="fas fa-clock"></i>
+                        <span>1h ago</span>
+                      </div>
+                      <div class="flex items-center space-x-1">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>6.4455, 3.3958</span>
+                      </div>
+                      <div class="flex items-center space-x-1">
+                        <i class="fas fa-video"></i>
+                        <span>Video Source: cam-0247</span>
+                      </div>
+                      <div class="flex items-center space-x-1">
+                        <i class="fas fa-brain"></i>
+                        <span>AI Detection</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Sample Threat 3 -->
+              <div
+                class="p-4 rounded-lg border bg-orange-500 bg-opacity-5 border-orange-500 border-opacity-20 hover:shadow-md cursor-pointer transition-all duration-200"
+              >
+                <div class="flex items-start justify-between space-x-4">
+                  <div class="flex-1 space-y-3">
+                    <div class="flex items-start justify-between">
+                      <div class="space-y-2">
+                        <div class="flex items-center space-x-3">
+                          <h3 class="font-semibold text-gray-100">
+                            Pipeline Damage
+                          </h3>
+                          <span
+                            class="text-xs bg-red-600 text-white px-2 py-1 rounded"
+                            >PIPELINE_DAMAGE</span
+                          >
+                          <span
+                            class="text-xs bg-orange-500 text-white px-2 py-1 rounded"
+                            >Pending</span
+                          >
+                          <div class="text-sm font-mono text-yellow-400">
+                            76.8% confidence
+                          </div>
+                        </div>
+                        <p class="text-sm text-gray-400">
+                          Potential structural damage detected on pipeline
+                          section KM-47 via thermal imaging
+                        </p>
+                      </div>
+                      <button
+                        class="p-2 hover:bg-graybg rounded-md transition-colors"
+                      >
+                        <i class="fas fa-eye text-gray-400"></i>
+                      </button>
+                    </div>
+
+                    <div
+                      class="flex items-center space-x-6 text-xs text-gray-500"
+                    >
+                      <div class="flex items-center space-x-1">
+                        <i class="fas fa-clock"></i>
+                        <span>3h ago</span>
+                      </div>
+                      <div class="flex items-center space-x-1">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>7.2389, 4.1201</span>
+                      </div>
+                      <div class="flex items-center space-x-1">
+                        <i class="fas fa-thermometer-half"></i>
+                        <span>Thermal Sensor: THM-091</span>
+                      </div>
+                      <div class="flex items-center space-x-1">
+                        <i class="fas fa-brain"></i>
+                        <span>AI Detection</span>
+                      </div>
+                    </div>
+
+                    <div class="flex items-center space-x-2 pt-2">
+                      <button
+                        class="px-3 py-1 text-sm border border-green-600 text-green-600 rounded hover:bg-green-600 hover:text-white transition-colors"
+                      >
+                        <i class="fas fa-check-circle mr-1"></i>Verify Threat
+                      </button>
+                      <button
+                        class="px-3 py-1 text-sm border border-red-600 text-red-600 rounded hover:bg-red-600 hover:text-white transition-colors"
+                      >
+                        <i class="fas fa-times-circle mr-1"></i>Dismiss
+                      </button>
+                      <button
+                        class="px-3 py-1 text-sm border border-gray-600 text-gray-300 rounded hover:bg-gray-600 hover:text-white transition-colors"
+                      >
+                        <i class="fas fa-exclamation-triangle mr-1"></i>Create
+                        Incident
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Sample Threat 4 -->
+              <div
+                class="p-4 rounded-lg border bg-green-500 bg-opacity-5 border-green-500 border-opacity-20 hover:shadow-md cursor-pointer transition-all duration-200"
+              >
+                <div class="flex items-start justify-between space-x-4">
+                  <div class="flex-1 space-y-3">
+                    <div class="flex items-start justify-between">
+                      <div class="space-y-2">
+                        <div class="flex items-center space-x-3">
+                          <h3 class="font-semibold text-gray-100">
+                            Crowd Formation
+                          </h3>
+                          <span
+                            class="text-xs bg-yellow-500 text-white px-2 py-1 rounded"
+                            >CROWD_FORMATION</span
+                          >
+                          <span
+                            class="text-xs bg-green-500 text-white px-2 py-1 rounded"
+                            >Verified</span
+                          >
+                          <div class="text-sm font-mono text-green-400">
+                            89.2% confidence
+                          </div>
+                        </div>
+                        <p class="text-sm text-gray-400">
+                          Large gathering of 40+ individuals detected at market
+                          square during non-operational hours
+                        </p>
+                      </div>
+                      <button
+                        class="p-2 hover:bg-graybg rounded-md transition-colors"
+                      >
+                        <i class="fas fa-eye text-gray-400"></i>
+                      </button>
+                    </div>
+
+                    <div
+                      class="flex items-center space-x-6 text-xs text-gray-500"
+                    >
+                      <div class="flex items-center space-x-1">
+                        <i class="fas fa-clock"></i>
+                        <span>5h ago</span>
+                      </div>
+                      <div class="flex items-center space-x-1">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>12.0022, 8.5917</span>
+                      </div>
+                      <div class="flex items-center space-x-1">
+                        <i class="fas fa-video"></i>
+                        <span>Video Source: cam-0156</span>
+                      </div>
+                      <div class="flex items-center space-x-1">
+                        <i class="fas fa-brain"></i>
+                        <span>AI Detection</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Overlay -->
+    <div
+      id="sidebarOverlay"
+      class="fixed inset-0 z-40 bg-black bg-opacity-50 lg:hidden hidden"
+    ></div>
+
+    <script>
+      // Sample threat data
+      const threats = [
+        {
+          id: 1,
+          type: "WEAPON_DETECTION",
+          description:
+            "Potential firearm detected in individual's possession near facility perimeter",
+          confidence: 0.873,
+          isVerified: false,
+          detectedAt: new Date(Date.now() - 23 * 60 * 1000),
+          latitude: 6.4238,
+          longitude: 3.4219,
+          videoFeedId: "cam-0183",
+        },
+        {
+          id: 2,
+          type: "UNAUTHORIZED_ENTRY",
+          description:
+            "Individual breached secured perimeter via fence section at checkpoint Alpha-7",
+          confidence: 0.941,
+          isVerified: true,
+          detectedAt: new Date(Date.now() - 60 * 60 * 1000),
+          latitude: 6.4455,
+          longitude: 3.3958,
+          videoFeedId: "cam-0247",
+        },
+        {
+          id: 3,
+          type: "PIPELINE_DAMAGE",
+          description:
+            "Potential structural damage detected on pipeline section KM-47 via thermal imaging",
+          confidence: 0.768,
+          isVerified: false,
+          detectedAt: new Date(Date.now() - 3 * 60 * 60 * 1000),
+          latitude: 7.2389,
+          longitude: 4.1201,
+          videoFeedId: "THM-091",
+        },
+        {
+          id: 4,
+          type: "CROWD_FORMATION",
+          description:
+            "Large gathering of 40+ individuals detected at market square during non-operational hours",
+          confidence: 0.892,
+          isVerified: true,
+          detectedAt: new Date(Date.now() - 5 * 60 * 60 * 1000),
+          latitude: 12.0022,
+          longitude: 8.5917,
+          videoFeedId: "cam-0156",
+        },
+      ];
+
+      // Initialize page
+      document.addEventListener("DOMContentLoaded", function () {
+        updateStats();
+        setupFilters();
+        setupSidebar();
+      });
+
+      function updateStats() {
+        const total = threats.length;
+        const verified = threats.filter((t) => t.isVerified).length;
+        const pending = total - verified;
+        const highConfidence = threats.filter(
+          (t) => t.confidence >= 0.8
+        ).length;
+        const today = threats.filter((t) => {
+          const threatDate = new Date(t.detectedAt);
+          const todayDate = new Date();
+          return threatDate.toDateString() === todayDate.toDateString();
+        }).length;
+
+        document.getElementById("totalThreats").textContent = total;
+        document.getElementById("verifiedThreats").textContent = verified;
+        document.getElementById("pendingThreats").textContent = pending;
+        document.getElementById("highConfidence").textContent = highConfidence;
+        document.getElementById("todayThreats").textContent = today;
+        document.getElementById("threatCount").textContent = total;
+      }
+
+      function setupFilters() {
+        const searchInput = document.getElementById("searchInput");
+        const statusFilter = document.getElementById("statusFilter");
+        const typeFilter = document.getElementById("typeFilter");
+
+        searchInput.addEventListener("input", filterThreats);
+        statusFilter.addEventListener("change", filterThreats);
+        typeFilter.addEventListener("change", filterThreats);
+      }
+
+      function filterThreats() {
+        // Implement filtering logic here
+        console.log("Filtering threats...");
+      }
+
+      function setupSidebar() {
+        const toggleSidebar = document.getElementById("toggleSidebar");
+        const sidebar = document.querySelector("aside");
+        const overlay = document.getElementById("sidebarOverlay");
+        const mainContent = document.getElementById("main-content");
+
+        if (toggleSidebar) {
+          toggleSidebar.addEventListener("click", function () {
+            sidebar.classList.toggle("-translate-x-full");
+            overlay.classList.toggle("hidden");
+            mainContent.classList.toggle("lg:ml-64");
+          });
+        }
+
+        if (overlay) {
+          overlay.addEventListener("click", function () {
+            sidebar.classList.add("-translate-x-full");
+            overlay.classList.add("hidden");
+            mainContent.classList.add("lg:ml-64");
+          });
+        }
+      }
+
+      function formatTimeAgo(date) {
+        const now = new Date();
+        const diffInMinutes = Math.floor((now - date) / (1000 * 60));
+
+        if (diffInMinutes < 1) return "Just now";
+        if (diffInMinutes < 60) return `${diffInMinutes}m ago`;
+
+        const diffInHours = Math.floor(diffInMinutes / 60);
+        if (diffInHours < 24) return `${diffInHours}h ago`;
+
+        const diffInDays = Math.floor(diffInHours / 24);
+        return `${diffInDays}d ago`;
+      }
+    </script>
+  </body>
+</html>

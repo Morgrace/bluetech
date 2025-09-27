@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Incident Management - ISR C&C</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            fontFamily: { sans: ["Inter", "sans-serif"] },
+            colors: {
+              primary: "#2563eb",
+              secondary: "#64748b",
+              accent: "#0f172a",
+              darkbg: "#0a0a0a", // main page background
+              graybg: "#1f1f1f", // secondary bg (cards, panels)
+              card: "#171717", // panels, cards
+            },
+          },
+        },
+      };
+    </script>
+
+    <link rel="stylesheet" href="style.css" />
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+      rel="stylesheet"
+    />
+  </head>
+
+  <body class="bg-darkbg text-gray-100 transition-colors duration-300">
+    <!-- Sidebar -->
+    <aside
+      class="fixed inset-y-0 left-0 w-64 bg-card border-r border-gray-800 flex flex-col"
+    >
+      <div
+        class="flex items-center justify-between h-16 px-4 border-b border-gray-800"
+      >
+        <h1 class="text-lg font-bold text-sky-400">
+          <i class="fas fa-satellite-dish mr-2"></i>ISR C&C
+        </h1>
+      </div>
+
+      <nav class="mt-4 flex-1 space-y-1">
+        <a
+          href="dashboard.html"
+          class="flex items-center px-4 py-3 hover:bg-graybg"
+          ><i class="fas fa-tachometer-alt mr-3"></i> Dashboard</a
+        >
+
+        <a href="index.html" class="flex items-center px-4 py-3 hover:bg-graybg"
+          ><i class="fas fa-video mr-3"></i> Live Feeds</a
+        >
+
+        <a
+          href="geospatial.html"
+          class="flex items-center px-4 py-3 hover:bg-graybg"
+          ><i class="fas fa-globe mr-3"></i> Geospatial Map</a
+        >
+
+        <a
+          href="incident.html"
+          class="flex items-center px-4 py-3 bg-graybg border-l-2 border-sky-500"
+          ><i class="fas fa-exclamation-triangle mr-3"></i> Incidents</a
+        >
+
+        <a
+          href="threat.html"
+          class="flex items-center px-4 py-3 hover:bg-graybg"
+          ><i class="fas fa-bullseye mr-3"></i> Threat Detection</a
+        >
+
+        <a
+          href="aiDetection.html"
+          class="flex items-center px-4 py-3 hover:bg-graybg"
+          ><i class="fas fa-brain mr-3"></i> AI Detection</a
+        >
+
+        <a href="#" class="flex items-center px-4 py-3 hover:bg-graybg"
+          ><i class="fas fa-chart-line mr-3"></i> Analytics</a
+        >
+
+        <a
+          href="reports.html"
+          class="flex items-center px-4 py-3 hover:bg-graybg"
+          ><i class="fas fa-file-alt mr-3"></i> Reports</a
+        >
+
+        <a href="#" class="flex items-center px-4 py-3 hover:bg-graybg"
+          ><i class="fas fa-users mr-3"></i> User Management</a
+        >
+
+        <a href="#" class="flex items-center px-4 py-3 hover:bg-graybg"
+          ><i class="fas fa-terminal mr-3"></i> System Logs</a
+        >
+      </nav>
+
+      <div class="p-4 border-t border-gray-800">
+        <p class="text-sm text-gray-400">
+          John Doe<br /><span class="text-xs">Admin</span>
+        </p>
+        <a href="#" class="text-xs text-red-500 mt-2 inline-block"
+          ><i class="fas fa-sign-out-alt"></i> Sign Out</a
+        >
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div id="main-content" class="lg:ml-64 transition-all duration-300">
+      <!-- Header -->
+      <header id="header" class="bg-card shadow-sm border-b border-gray-700">
+        <div class="flex items-center justify-between h-16 px-4">
+          <div class="flex items-center">
+            <button
+              id="toggleSidebar"
+              class="lg:hidden p-2 rounded-md hover:bg-darkbg transition-colors mr-4"
+            >
+              <svg
+                class="w-6 h-6"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M4 6h16M4 12h16M4 18h16"
+                ></path>
+              </svg>
+            </button>
+            <h2 class="font-semibold text-2xl">
+              <i class="fas fa-exclamation-triangle text-sky-400 mr-2"></i>
+              Incident Management
+            </h2>
+          </div>
+
+          <div class="flex items-center space-x-3">
+            <button
+              class="px-3 py-2 text-sm border border-gray-600 rounded-md hover:bg-graybg transition-colors"
+            >
+              <i class="fas fa-download mr-2"></i>Export
+            </button>
+            <button
+              class="px-3 py-2 text-sm border border-gray-600 rounded-md hover:bg-graybg transition-colors"
+            >
+              <i class="fas fa-sync-alt mr-2"></i>Refresh
+            </button>
+            <button
+              class="px-3 py-2 text-sm bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+            >
+              <i class="fas fa-plus mr-2"></i>New Incident
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content Area -->
+      <div class="p-6 space-y-6">
+        <!-- Statistics Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+          <div class="bg-card p-6 rounded-lg border border-gray-800">
+            <div class="flex items-center space-x-4">
+              <div class="p-3 bg-blue-500 bg-opacity-10 rounded-lg">
+                <i class="fas fa-database text-blue-500 text-xl"></i>
+              </div>
+              <div>
+                <p class="text-2xl font-bold text-gray-100" id="totalIncidents">
+                  39
+                </p>
+                <p class="text-sm text-gray-400">Total Incidents</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-card p-6 rounded-lg border border-gray-800">
+            <div class="flex items-center space-x-4">
+              <div class="p-3 bg-red-500 bg-opacity-10 rounded-lg">
+                <i class="fas fa-exclamation-circle text-red-500 text-xl"></i>
+              </div>
+              <div>
+                <p class="text-2xl font-bold text-gray-100" id="openIncidents">
+                  9
+                </p>
+                <p class="text-sm text-gray-400">Open Incidents</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-card p-6 rounded-lg border border-gray-800">
+            <div class="flex items-center space-x-4">
+              <div class="p-3 bg-orange-500 bg-opacity-10 rounded-lg">
+                <i class="fas fa-radiation text-orange-500 text-xl"></i>
+              </div>
+              <div>
+                <p
+                  class="text-2xl font-bold text-gray-100"
+                  id="criticalIncidents"
+                >
+                  6
+                </p>
+                <p class="text-sm text-gray-400">Critical Level</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-card p-6 rounded-lg border border-gray-800">
+            <div class="flex items-center space-x-4">
+              <div class="p-3 bg-green-500 bg-opacity-10 rounded-lg">
+                <i class="fas fa-chart-line text-green-500 text-xl"></i>
+              </div>
+              <div>
+                <p class="text-2xl font-bold text-gray-100" id="todayIncidents">
+                  3
+                </p>
+                <p class="text-sm text-gray-400">Today's Reports</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filters and Search -->
+        <div class="bg-card p-4 rounded-lg border border-gray-800">
+          <div
+            class="flex flex-col sm:flex-row items-start sm:items-center space-y-4 sm:space-y-0 sm:space-x-6"
+          >
+            <!-- Search -->
+            <div class="flex-1 min-w-0">
+              <div class="relative">
+                <i
+                  class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"
+                ></i>
+                <input
+                  type="text"
+                  placeholder="Search incidents, locations, descriptions..."
+                  id="searchInput"
+                  class="w-full pl-10 pr-4 py-2 bg-darkbg border border-gray-600 rounded-md text-gray-300 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+            </div>
+
+            <!-- Status Filter -->
+            <div class="flex items-center space-x-2">
+              <label class="text-sm font-medium whitespace-nowrap text-gray-300"
+                >Status:</label
+              >
+              <select
+                id="statusFilter"
+                class="w-36 px-3 py-2 bg-darkbg border border-gray-600 rounded-md text-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                <option value="all">All Status</option>
+                <option value="OPEN">Open</option>
+                <option value="IN_PROGRESS">In Progress</option>
+                <option value="RESOLVED">Resolved</option>
+                <option value="CLOSED">Closed</option>
+                <option value="ESCALATED">Escalated</option>
+              </select>
+            </div>
+
+            <!-- Severity Filter -->
+            <div class="flex items-center space-x-2">
+              <label class="text-sm font-medium whitespace-nowrap text-gray-300"
+                >Severity:</label
+              >
+              <select
+                id="severityFilter"
+                class="w-32 px-3 py-2 bg-darkbg border border-gray-600 rounded-md text-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                <option value="all">All Levels</option>
+                <option value="LOW">Low</option>
+                <option value="MEDIUM">Medium</option>
+                <option value="HIGH">High</option>
+                <option value="CRITICAL">Critical</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Incidents List -->
+        <div class="bg-card rounded-lg border border-gray-800">
+          <div class="p-4 border-b border-gray-800">
+            <h3 class="text-lg font-semibold flex items-center">
+              <i class="fas fa-exclamation-triangle text-blue-500 mr-2"></i>
+              <span>Incidents (<span id="incidentCount">39</span>)</span>
+            </h3>
+          </div>
+
+          <div class="p-4">
+            <div class="space-y-4" id="incidentsList">
+              <!-- Sample Incident 1 -->
+              <div
+                class="p-4 rounded-lg border border-red-500 border-opacity-20 bg-red-500 bg-opacity-5 hover:shadow-md cursor-pointer transition-all duration-200"
+              >
+                <div class="flex items-start justify-between space-x-4">
+                  <div class="flex-1 space-y-3">
+                    <div class="flex items-start justify-between">
+                      <div class="space-y-2">
+                        <div class="flex items-center space-x-3">
+                          <h3 class="font-semibold text-gray-100">
+                            <i class="fas fa-users text-red-400 mr-2"></i>
+                            Crowd Formation Detected
+                          </h3>
+                          <span
+                            class="text-xs bg-red-500 text-white px-2 py-1 rounded"
+                            >OPEN</span
+                          >
+                          <span
+                            class="text-xs bg-orange-600 text-white px-2 py-1 rounded"
+                            >HIGH</span
+                          >
+                        </div>
+                        <p class="text-sm text-gray-400">
+                          Large crowd gathering detected in market area with
+                          unusual activity patterns
+                        </p>
+                      </div>
+                      <button
+                        class="p-2 hover:bg-graybg rounded-md transition-colors"
+                      >
+                        <i class="fas fa-eye text-gray-400"></i>
+                      </button>
+                    </div>
+
+                    <div
+                      class="flex items-center space-x-6 text-xs text-gray-500"
+                    >
+                      <div class="flex items-center space-x-1">
+                        <i class="fas fa-clock"></i>
+                        <span>20d ago</span>
+                      </div>
+                      <div class="flex items-center space-x-1">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>Kurmi Market, Kano</span>
+                      </div>
+                      <div class="flex items-center space-x-1">
+                        <i class="fas fa-id-badge"></i>
+                        <span>ID: ktxudzsv</span>
+                      </div>
+                      <div class="flex items-center space-x-1">
+                        <i class="fas fa-crosshairs"></i>
+                        <span>11.9956, 8.5264</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Sample Incident 2 -->
+              <div
+                class="p-4 rounded-lg border border-yellow-400 border-opacity-20 bg-yellow-400 bg-opacity-5 hover:shadow-md cursor-pointer transition-all duration-200"
+              >
+                <div class="flex items-start justify-between space-x-4">
+                  <div class="flex-1 space-y-3">
+                    <div class="flex items-start justify-between">
+                      <div class="space-y-2">
+                        <div class="flex items-center space-x-3">
+                          <h3 class="font-semibold text-gray-100">
+                            <i class="fas fa-car-side text-yellow-400 mr-2"></i>
+                            Vehicle Convoy Anomaly
+                          </h3>
+                          <span
+                            class="text-xs bg-yellow-500 text-white px-2 py-1 rounded"
+                            >IN_PROGRESS</span
+                          >
+                          <span
+                            class="text-xs bg-yellow-600 text-white px-2 py-1 rounded"
+                            >MEDIUM</span
+                          >
+                        </div>
+                        <p class="text-sm text-gray-400">
+                          Unusual vehicle convoy detected along Lagos-Ibadan
+                          highway with irregular movement patterns
+                        </p>
+                      </div>
+                      <button
+                        class="p-2 hover:bg-graybg rounded-md transition-colors"
+                      >
+                        <i class="fas fa-eye text-gray-400"></i>
+                      </button>
+                    </div>
+
+                    <div
+                      class="flex items-center space-x-6 text-xs text-gray-500"
+                    >
+                      <div class="flex items-center space-x-1">
+                        <i class="fas fa-clock"></i>
+                        <span>20d ago</span>
+                      </div>
+                      <div class="flex items-center space-x-1">
+                        <i class="fas fa-road"></i>
+                        <span>Lagos-Ibadan Expressway</span>
+                      </div>
+                      <div class="flex items-center space-x-1">
+                        <i class="fas fa-id-badge"></i>
+                        <span>ID: zmdizjgn</span>
+                      </div>
+                      <div class="flex items-center space-x-1">
+                        <i class="fas fa-crosshairs"></i>
+                        <span>6.5244, 3.3792</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Sample Incident 3 -->
+              <div
+                class="p-4 rounded-lg border border-green-500 border-opacity-20 bg-green-500 bg-opacity-5 hover:shadow-md cursor-pointer transition-all duration-200"
+              >
+                <div class="flex items-start justify-between space-x-4">
+                  <div class="flex-1 space-y-3">
+                    <div class="flex items-start justify-between">
+                      <div class="space-y-2">
+                        <div class="flex items-center space-x-3">
+                          <h3 class="font-semibold text-gray-100">
+                            <i class="fas fa-industry text-green-400 mr-2"></i>
+                            Terminal Facility Alert
+                          </h3>
+                          <span
+                            class="text-xs bg-green-500 text-white px-2 py-1 rounded"
+                            >RESOLVED</span
+                          >
+                          <span
+                            class="text-xs bg-blue-600 text-white px-2 py-1 rounded"
+                            >LOW</span
+                          >
+                        </div>
+                        <p class="text-sm text-gray-400">
+                          False alarm triggered by maintenance team at Kano
+                          terminal facility
+                        </p>
+                      </div>
+                      <button
+                        class="p-2 hover:bg-graybg rounded-md transition-colors"
+                      >
+                        <i class="fas fa-eye text-gray-400"></i>
+                      </button>
+                    </div>
+
+                    <div
+                      class="flex items-center space-x-6 text-xs text-gray-500"
+                    >
+                      <div class="flex items-center space-x-1">
+                        <i class="fas fa-clock"></i>
+                        <span>20d ago</span>
+                      </div>
+                      <div class="flex items-center space-x-1">
+                        <i class="fas fa-warehouse"></i>
+                        <span>Kano Distribution Hub</span>
+                      </div>
+                      <div class="flex items-center space-x-1">
+                        <i class="fas fa-id-badge"></i>
+                        <span>ID: alt0f0hb</span>
+                      </div>
+                      <div class="flex items-center space-x-1">
+                        <i class="fas fa-crosshairs"></i>
+                        <span>12.0022, 8.5917</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Sample Incident 4 -->
+              <div
+                class="p-4 rounded-lg border border-purple-500 border-opacity-20 bg-purple-500 bg-opacity-5 hover:shadow-md cursor-pointer transition-all duration-200"
+              >
+                <div class="flex items-start justify-between space-x-4">
+                  <div class="flex-1 space-y-3">
+                    <div class="flex items-start justify-between">
+                      <div class="space-y-2">
+                        <div class="flex items-center space-x-3">
+                          <h3 class="font-semibold text-gray-100">
+                            <i
+                              class="fas fa-shield-alt text-purple-400 mr-2"
+                            ></i>
+                            Security Breach Alert
+                          </h3>
+                          <span
+                            class="text-xs bg-purple-500 text-white px-2 py-1 rounded"
+                            >ESCALATED</span
+                          >
+                          <span
+                            class="text-xs bg-red-600 text-white px-2 py-1 rounded"
+                            >CRITICAL</span
+                          >
+                        </div>
+                        <p class="text-sm text-gray-400">
+                          Unauthorized access detected at perimeter checkpoint
+                          with potential security implications
+                        </p>
+                      </div>
+                      <button
+                        class="p-2 hover:bg-graybg rounded-md transition-colors"
+                      >
+                        <i class="fas fa-eye text-gray-400"></i>
+                      </button>
+                    </div>
+
+                    <div
+                      class="flex items-center space-x-6 text-xs text-gray-500"
+                    >
+                      <div class="flex items-center space-x-1">
+                        <i class="fas fa-clock"></i>
+                        <span>2h ago</span>
+                      </div>
+                      <div class="flex items-center space-x-1">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>North Gate Checkpoint</span>
+                      </div>
+                      <div class="flex items-center space-x-1">
+                        <i class="fas fa-id-badge"></i>
+                        <span>ID: sec9f2b1</span>
+                      </div>
+                      <div class="flex items-center space-x-1">
+                        <i class="fas fa-crosshairs"></i>
+                        <span>6.4455, 3.3958</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Sample Incident 5 -->
+              <div
+                class="p-4 rounded-lg border border-orange-500 border-opacity-20 bg-orange-500 bg-opacity-5 hover:shadow-md cursor-pointer transition-all duration-200"
+              >
+                <div class="flex items-start justify-between space-x-4">
+                  <div class="flex-1 space-y-3">
+                    <div class="flex items-start justify-between">
+                      <div class="space-y-2">
+                        <div class="flex items-center space-x-3">
+                          <h3 class="font-semibold text-gray-100">
+                            <i class="fas fa-fire text-orange-400 mr-2"></i>
+                            Pipeline Infrastructure Alert
+                          </h3>
+                          <span
+                            class="text-xs bg-orange-500 text-white px-2 py-1 rounded"
+                            >OPEN</span
+                          >
+                          <span
+                            class="text-xs bg-orange-600 text-white px-2 py-1 rounded"
+                            >HIGH</span
+                          >
+                        </div>
+                        <p class="text-sm text-gray-400">
+                          Potential infrastructure damage detected along
+                          pipeline corridor via thermal sensors
+                        </p>
+                      </div>
+                      <button
+                        class="p-2 hover:bg-graybg rounded-md transition-colors"
+                      >
+                        <i class="fas fa-eye text-gray-400"></i>
+                      </button>
+                    </div>
+
+                    <div
+                      class="flex items-center space-x-6 text-xs text-gray-500"
+                    >
+                      <div class="flex items-center space-x-1">
+                        <i class="fas fa-clock"></i>
+                        <span>4h ago</span>
+                      </div>
+                      <div class="flex items-center space-x-1">
+                        <i class="fas fa-road"></i>
+                        <span>Pipeline KM-47</span>
+                      </div>
+                      <div class="flex items-center space-x-1">
+                        <i class="fas fa-id-badge"></i>
+                        <span>ID: pip47k2m</span>
+                      </div>
+                      <div class="flex items-center space-x-1">
+                        <i class="fas fa-crosshairs"></i>
+                        <span>7.2389, 4.1201</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Overlay -->
+    <div
+      id="sidebarOverlay"
+      class="fixed inset-0 z-40 bg-black bg-opacity-50 lg:hidden hidden"
+    ></div>
+
+    <script>
+      // Sample incident data
+      const incidents = [
+        {
+          id: "ktxudzsv",
+          title: "Crowd Formation Detected",
+          description:
+            "Large crowd gathering detected in market area with unusual activity patterns",
+          status: "OPEN",
+          severity: "HIGH",
+          location: "Kurmi Market, Kano",
+          latitude: 11.9956,
+          longitude: 8.5264,
+          createdAt: new Date(Date.now() - 20 * 24 * 60 * 60 * 1000),
+          icon: "fas fa-users",
+        },
+        {
+          id: "zmdizjgn",
+          title: "Vehicle Convoy Anomaly",
+          description:
+            "Unusual vehicle convoy detected along Lagos-Ibadan highway with irregular movement patterns",
+          status: "IN_PROGRESS",
+          severity: "MEDIUM",
+          location: "Lagos-Ibadan Expressway",
+          latitude: 6.5244,
+          longitude: 3.3792,
+          createdAt: new Date(Date.now() - 20 * 24 * 60 * 60 * 1000),
+          icon: "fas fa-car-side",
+        },
+        {
+          id: "alt0f0hb",
+          title: "Terminal Facility Alert",
+          description:
+            "False alarm triggered by maintenance team at Kano terminal facility",
+          status: "RESOLVED",
+          severity: "LOW",
+          location: "Kano Distribution Hub",
+          latitude: 12.0022,
+          longitude: 8.5917,
+          createdAt: new Date(Date.now() - 20 * 24 * 60 * 60 * 1000),
+          icon: "fas fa-industry",
+        },
+        {
+          id: "sec9f2b1",
+          title: "Security Breach Alert",
+          description:
+            "Unauthorized access detected at perimeter checkpoint with potential security implications",
+          status: "ESCALATED",
+          severity: "CRITICAL",
+          location: "North Gate Checkpoint",
+          latitude: 6.4455,
+          longitude: 3.3958,
+          createdAt: new Date(Date.now() - 2 * 60 * 60 * 1000),
+          icon: "fas fa-shield-alt",
+        },
+        {
+          id: "pip47k2m",
+          title: "Pipeline Infrastructure Alert",
+          description:
+            "Potential infrastructure damage detected along pipeline corridor via thermal sensors",
+          status: "OPEN",
+          severity: "HIGH",
+          location: "Pipeline KM-47",
+          latitude: 7.2389,
+          longitude: 4.1201,
+          createdAt: new Date(Date.now() - 4 * 60 * 60 * 1000),
+          icon: "fas fa-fire",
+        },
+      ];
+
+      let filteredIncidents = [...incidents];
+
+      // Initialize page
+      document.addEventListener("DOMContentLoaded", function () {
+        updateStats();
+        renderIncidents();
+        setupFilters();
+        setupSidebar();
+      });
+
+      function updateStats() {
+        const total = incidents.length;
+        const open = incidents.filter((i) => i.status === "OPEN").length;
+        const critical = incidents.filter(
+          (i) => i.severity === "CRITICAL"
+        ).length;
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const todayCount = incidents.filter((i) => {
+          const incidentDate = new Date(i.createdAt);
+          return incidentDate >= today;
+        }).length;
+
+        document.getElementById("totalIncidents").textContent = total;
+        document.getElementById("openIncidents").textContent = open;
+        document.getElementById("criticalIncidents").textContent = critical;
+        document.getElementById("todayIncidents").textContent = todayCount;
+        document.getElementById("incidentCount").textContent =
+          filteredIncidents.length;
+      }
+
+      function renderIncidents() {
+        const incidentsList = document.getElementById("incidentsList");
+
+        if (filteredIncidents.length === 0) {
+          incidentsList.innerHTML = `
+            <div class="text-center py-12">
+              <i class="fas fa-exclamation-triangle text-6xl text-gray-500 mb-4"></i>
+              <p class="text-gray-400 text-lg">No incidents found</p>
+              <p class="text-sm text-gray-500 mt-2">
+                Try adjusting your search criteria or filters
+              </p>
+            </div>
+          `;
+          return;
+        }
+
+        incidentsList.innerHTML = filteredIncidents
+          .map((incident) => {
+            const severityColors = {
+              LOW: "border-blue-500 bg-blue-500",
+              MEDIUM: "border-yellow-400 bg-yellow-400",
+              HIGH: "border-orange-500 bg-orange-500",
+              CRITICAL: "border-red-500 bg-red-500",
+            };
+
+            const statusColors = {
+              OPEN: "bg-red-500",
+              IN_PROGRESS: "bg-yellow-500",
+              RESOLVED: "bg-green-500",
+              CLOSED: "bg-gray-500",
+              ESCALATED: "bg-purple-500",
+            };
+
+            const timeAgo = formatTimeAgo(incident.createdAt);
+
+            return `
+            <div class="p-4 rounded-lg border ${
+              severityColors[incident.severity]
+            } border-opacity-20 bg-opacity-5 hover:shadow-md cursor-pointer transition-all duration-200">
+              <div class="flex items-start justify-between space-x-4">
+                <div class="flex-1 space-y-3">
+                  <div class="flex items-start justify-between">
+                    <div class="space-y-2">
+                      <div class="flex items-center space-x-3">
+                        <h3 class="font-semibold text-gray-100">
+                          <i class="${incident.icon} mr-2"></i>
+                          ${incident.title}
+                        </h3>
+                        <span class="text-xs ${
+                          statusColors[incident.status]
+                        } text-white px-2 py-1 rounded">
+                          ${incident.status.replace("_", " ")}
+                        </span>
+                        <span class="text-xs ${
+                          severityColors[incident.severity]
+                        } text-white px-2 py-1 rounded">
+                          ${incident.severity}
+                        </span>
+                      </div>
+                      <p class="text-sm text-gray-400">
+                        ${incident.description}
+                      </p>
+                    </div>
+                    <button class="p-2 hover:bg-graybg rounded-md transition-colors">
+                      <i class="fas fa-eye text-gray-400"></i>
+                    </button>
+                  </div>
+
+                  <div class="flex items-center space-x-6 text-xs text-gray-500">
+                    <div class="flex items-center space-x-1">
+                      <i class="fas fa-clock"></i>
+                      <span>${timeAgo}</span>
+                    </div>
+                    <div class="flex items-center space-x-1">
+                      <i class="fas fa-map-marker-alt"></i>
+                      <span>${incident.location}</span>
+                    </div>
+                    <div class="flex items-center space-x-1">
+                      <i class="fas fa-id-badge"></i>
+                      <span>ID: ${incident.id}</span>
+                    </div>
+                    <div class="flex items-center space-x-1">
+                      <i class="fas fa-crosshairs"></i>
+                      <span>${incident.latitude.toFixed(
+                        4
+                      )}, ${incident.longitude.toFixed(4)}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+          })
+          .join("");
+      }
+
+      function setupFilters() {
+        const searchInput = document.getElementById("searchInput");
+        const statusFilter = document.getElementById("statusFilter");
+        const severityFilter = document.getElementById("severityFilter");
+
+        searchInput.addEventListener("input", filterIncidents);
+        statusFilter.addEventListener("change", filterIncidents);
+        severityFilter.addEventListener("change", filterIncidents);
+      }
+
+      function filterIncidents() {
+        const searchQuery = document
+          .getElementById("searchInput")
+          .value.toLowerCase();
+        const statusFilter = document.getElementById("statusFilter").value;
+        const severityFilter = document.getElementById("severityFilter").value;
+
+        filteredIncidents = incidents.filter((incident) => {
+          const matchesSearch =
+            !searchQuery ||
+            incident.title.toLowerCase().includes(searchQuery) ||
+            incident.description.toLowerCase().includes(searchQuery) ||
+            incident.location.toLowerCase().includes(searchQuery);
+
+          const matchesStatus =
+            statusFilter === "all" || incident.status === statusFilter;
+          const matchesSeverity =
+            severityFilter === "all" || incident.severity === severityFilter;
+
+          return matchesSearch && matchesStatus && matchesSeverity;
+        });
+
+        renderIncidents();
+        document.getElementById("incidentCount").textContent =
+          filteredIncidents.length;
+      }
+
+      function setupSidebar() {
+        const toggleSidebar = document.getElementById("toggleSidebar");
+        const sidebar = document.querySelector("aside");
+        const overlay = document.getElementById("sidebarOverlay");
+        const mainContent = document.getElementById("main-content");
+
+        if (toggleSidebar) {
+          toggleSidebar.addEventListener("click", function () {
+            sidebar.classList.toggle("-translate-x-full");
+            overlay.classList.toggle("hidden");
+            mainContent.classList.toggle("lg:ml-64");
+          });
+        }
+
+        if (overlay) {
+          overlay.addEventListener("click", function () {
+            sidebar.classList.add("-translate-x-full");
+            overlay.classList.add("hidden");
+            mainContent.classList.add("lg:ml-64");
+          });
+        }
+      }
+
+      function formatTimeAgo(date) {
+        const now = new Date();
+        const diffInMinutes = Math.floor((now - date) / (1000 * 60));
+
+        if (diffInMinutes < 1) return "Just now";
+        if (diffInMinutes < 60) return `${diffInMinutes}m ago`;
+
+        const diffInHours = Math.floor(diffInMinutes / 60);
+        if (diffInHours < 24) return `${diffInHours}h ago`;
+
+        const diffInDays = Math.floor(diffInHours / 24);
+        return `${diffInDays}d ago`;
+      }
+    </script>
+  </body>
+</html>

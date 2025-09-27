@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Analytics Dashboard - ISR C&C</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            fontFamily: { sans: ["Inter", "sans-serif"] },
+            colors: {
+              primary: "#2563eb",
+              secondary: "#64748b",
+              accent: "#0f172a",
+              darkbg: "#0a0a0a", // main page background
+              graybg: "#1f1f1f", // secondary bg (cards, panels)
+              card: "#171717", // panels, cards
+            },
+          },
+        },
+      };
+    </script>
+
+    <link rel="stylesheet" href="style.css" />
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+
+  <body class="bg-darkbg text-gray-100 transition-colors duration-300">
+    <!-- Sidebar -->
+    <aside
+      class="fixed inset-y-0 left-0 w-64 bg-card border-r border-gray-800 flex flex-col"
+    >
+      <div
+        class="flex items-center justify-between h-16 px-4 border-b border-gray-800"
+      >
+        <h1 class="text-lg font-bold text-sky-400">
+          <i class="fas fa-satellite-dish mr-2"></i>ISR C&C
+        </h1>
+      </div>
+
+      <nav class="mt-4 flex-1 space-y-1">
+        <a
+          href="dashboard.html"
+          class="flex items-center px-4 py-3 hover:bg-graybg"
+          ><i class="fas fa-tachometer-alt mr-3"></i> Dashboard</a
+        >
+
+        <a href="index.html" class="flex items-center px-4 py-3 hover:bg-graybg"
+          ><i class="fas fa-video mr-3"></i> Live Feeds</a
+        >
+
+        <a
+          href="geospatial.html"
+          class="flex items-center px-4 py-3 hover:bg-graybg"
+          ><i class="fas fa-globe mr-3"></i> Geospatial Map</a
+        >
+
+        <a
+          href="incident.html"
+          class="flex items-center px-4 py-3 hover:bg-graybg"
+          ><i class="fas fa-exclamation-triangle mr-3"></i> Incidents</a
+        >
+
+        <a
+          href="threat.html"
+          class="flex items-center px-4 py-3 hover:bg-graybg"
+          ><i class="fas fa-bullseye mr-3"></i> Threat Detection</a
+        >
+
+        <a
+          href="aiDetection.html"
+          class="flex items-center px-4 py-3 hover:bg-graybg"
+          ><i class="fas fa-brain mr-3"></i> AI Detection</a
+        >
+
+        <a
+          href="analytics.html"
+          class="flex items-center px-4 py-3 bg-graybg border-l-2 border-sky-500"
+          ><i class="fas fa-chart-line mr-3"></i> Analytics</a
+        >
+
+        <a
+          href="reports.html"
+          class="flex items-center px-4 py-3 hover:bg-graybg"
+          ><i class="fas fa-file-alt mr-3"></i> Reports</a
+        >
+
+        <a href="users.html" class="flex items-center px-4 py-3 hover:bg-graybg"
+          ><i class="fas fa-users mr-3"></i> User Management</a
+        >
+
+        <a href="logs.html" class="flex items-center px-4 py-3 hover:bg-graybg"
+          ><i class="fas fa-terminal mr-3"></i> System Logs</a
+        >
+      </nav>
+
+      <div class="p-4 border-t border-gray-800">
+        <p class="text-sm text-gray-400">
+          John Doe<br /><span class="text-xs">Admin</span>
+        </p>
+        <a href="#" class="text-xs text-red-500 mt-2 inline-block"
+          ><i class="fas fa-sign-out-alt"></i> Sign Out</a
+        >
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div id="main-content" class="lg:ml-64 transition-all duration-300">
+      <!-- Header -->
+      <header id="header" class="bg-card shadow-sm border-b border-gray-700">
+        <div class="flex items-center justify-between h-16 px-4">
+          <div class="flex items-center">
+            <button
+              id="toggleSidebar"
+              class="lg:hidden p-2 rounded-md hover:bg-darkbg transition-colors mr-4"
+            >
+              <svg
+                class="w-6 h-6"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M4 6h16M4 12h16M4 18h16"
+                ></path>
+              </svg>
+            </button>
+            <h2 class="font-semibold text-2xl">Analytics Dashboard</h2>
+          </div>
+
+          <div class="flex items-center space-x-3">
+            <select
+              id="timeRange"
+              class="px-3 py-2 text-sm bg-darkbg border border-gray-600 rounded-md text-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="24h">Last 24h</option>
+              <option value="7d" selected>Last 7 days</option>
+              <option value="30d">Last 30 days</option>
+              <option value="90d">Last 90 days</option>
+            </select>
+            <button
+              class="px-3 py-2 text-sm border border-gray-600 rounded-md hover:bg-graybg transition-colors"
+            >
+              <i class="fas fa-download mr-2"></i>Export
+            </button>
+            <button
+              class="px-3 py-2 text-sm border border-gray-600 rounded-md hover:bg-graybg transition-colors"
+            >
+              <i class="fas fa-sync-alt mr-2"></i>Refresh
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content Area -->
+      <div class="p-6 space-y-6">
+        <!-- Key Performance Metrics -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+          <div class="bg-card p-6 rounded-lg border border-gray-800">
+            <div class="flex items-center space-x-4">
+              <div class="p-3 bg-blue-500 bg-opacity-10 rounded-lg">
+                <i class="fas fa-clock text-blue-500 text-xl"></i>
+              </div>
+              <div>
+                <p class="text-2xl font-bold text-gray-100">2.3 min</p>
+                <p class="text-sm text-gray-400">Avg Response Time</p>
+                <div class="flex items-center mt-1">
+                  <i class="fas fa-arrow-down text-green-400 text-xs mr-1"></i>
+                  <span class="text-xs text-green-400">12% improvement</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-card p-6 rounded-lg border border-gray-800">
+            <div class="flex items-center space-x-4">
+              <div class="p-3 bg-green-500 bg-opacity-10 rounded-lg">
+                <i class="fas fa-bullseye text-green-500 text-xl"></i>
+              </div>
+              <div>
+                <p class="text-2xl font-bold text-gray-100">94.2%</p>
+                <p class="text-sm text-gray-400">Detection Accuracy</p>
+                <div class="flex items-center mt-1">
+                  <i class="fas fa-arrow-up text-green-400 text-xs mr-1"></i>
+                  <span class="text-xs text-green-400">3% increase</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-card p-6 rounded-lg border border-gray-800">
+            <div class="flex items-center space-x-4">
+              <div class="p-3 bg-yellow-500 bg-opacity-10 rounded-lg">
+                <i
+                  class="fas fa-exclamation-triangle text-yellow-500 text-xl"
+                ></i>
+              </div>
+              <div>
+                <p class="text-2xl font-bold text-gray-100">5.8%</p>
+                <p class="text-sm text-gray-400">False Positive Rate</p>
+                <div class="flex items-center mt-1">
+                  <i class="fas fa-arrow-down text-green-400 text-xs mr-1"></i>
+                  <span class="text-xs text-green-400">8% reduction</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-card p-6 rounded-lg border border-gray-800">
+            <div class="flex items-center space-x-4">
+              <div class="p-3 bg-purple-500 bg-opacity-10 rounded-lg">
+                <i class="fas fa-wifi text-purple-500 text-xl"></i>
+              </div>
+              <div>
+                <p class="text-2xl font-bold text-gray-100">99.1%</p>
+                <p class="text-sm text-gray-400">System Uptime</p>
+                <div class="flex items-center mt-1">
+                  <i class="fas fa-arrow-up text-green-400 text-xs mr-1"></i>
+                  <span class="text-xs text-green-400">1% increase</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Incident Trends Chart -->
+          <div class="bg-card rounded-lg border border-gray-800">
+            <div class="p-4 border-b border-gray-800">
+              <h3 class="text-lg font-semibold flex items-center">
+                <i class="fas fa-chart-line text-blue-500 mr-2"></i>
+                <span>Incident & Threat Trends</span>
+              </h3>
+            </div>
+            <div class="p-4">
+              <canvas
+                id="incidentTrendsChart"
+                width="400"
+                height="300"
+              ></canvas>
+            </div>
+          </div>
+
+          <!-- Threat Distribution Chart -->
+          <div class="bg-card rounded-lg border border-gray-800">
+            <div class="p-4 border-b border-gray-800">
+              <h3 class="text-lg font-semibold flex items-center">
+                <i class="fas fa-chart-pie text-purple-500 mr-2"></i>
+                <span>Threat Type Distribution</span>
+              </h3>
+            </div>
+            <div class="p-4">
+              <canvas
+                id="threatDistributionChart"
+                width="400"
+                height="300"
+              ></canvas>
+            </div>
+          </div>
+
+          <!-- Regional Activity Chart -->
+          <div class="bg-card rounded-lg border border-gray-800">
+            <div class="p-4 border-b border-gray-800">
+              <h3 class="text-lg font-semibold flex items-center">
+                <i class="fas fa-map-marked-alt text-green-500 mr-2"></i>
+                <span>Regional Activity</span>
+              </h3>
+            </div>
+            <div class="p-4">
+              <canvas
+                id="regionalActivityChart"
+                width="400"
+                height="300"
+              ></canvas>
+            </div>
+          </div>
+
+          <!-- System Performance -->
+          <div class="bg-card rounded-lg border border-gray-800">
+            <div class="p-4 border-b border-gray-800">
+              <h3 class="text-lg font-semibold flex items-center">
+                <i class="fas fa-server text-orange-500 mr-2"></i>
+                <span>System Performance</span>
+              </h3>
+            </div>
+            <div class="p-6">
+              <div class="space-y-6">
+                <div class="space-y-3">
+                  <div class="flex items-center justify-between">
+                    <span class="text-sm text-gray-400">AI Detection Rate</span>
+                    <span class="text-sm font-medium">94.2%</span>
+                  </div>
+                  <div class="w-full bg-graybg rounded-full h-2">
+                    <div
+                      class="bg-green-500 h-2 rounded-full transition-all duration-500"
+                      style="width: 94.2%"
+                    ></div>
+                  </div>
+                </div>
+
+                <div class="space-y-3">
+                  <div class="flex items-center justify-between">
+                    <span class="text-sm text-gray-400">Network Uptime</span>
+                    <span class="text-sm font-medium">99.1%</span>
+                  </div>
+                  <div class="w-full bg-graybg rounded-full h-2">
+                    <div
+                      class="bg-blue-500 h-2 rounded-full transition-all duration-500"
+                      style="width: 99.1%"
+                    ></div>
+                  </div>
+                </div>
+
+                <div class="space-y-3">
+                  <div class="flex items-center justify-between">
+                    <span class="text-sm text-gray-400">Feed Availability</span>
+                    <span class="text-sm font-medium">91.7%</span>
+                  </div>
+                  <div class="w-full bg-graybg rounded-full h-2">
+                    <div
+                      class="bg-yellow-500 h-2 rounded-full transition-all duration-500"
+                      style="width: 91.7%"
+                    ></div>
+                  </div>
+                </div>
+
+                <div class="space-y-3">
+                  <div class="flex items-center justify-between">
+                    <span class="text-sm text-gray-400"
+                      >Response Efficiency</span
+                    >
+                    <span class="text-sm font-medium">87.3%</span>
+                  </div>
+                  <div class="w-full bg-graybg rounded-full h-2">
+                    <div
+                      class="bg-purple-500 h-2 rounded-full transition-all duration-500"
+                      style="width: 87.3%"
+                    ></div>
+                  </div>
+                </div>
+
+                <div class="pt-4 border-t border-gray-800">
+                  <div class="text-center space-y-2">
+                    <p class="text-sm font-medium text-gray-100">
+                      Overall System Health
+                    </p>
+                    <div class="flex items-center justify-center space-x-2">
+                      <div
+                        class="w-3 h-3 bg-green-500 rounded-full animate-pulse"
+                      ></div>
+                      <span class="text-sm text-green-400 font-medium"
+                        >Optimal</span
+                      >
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Detailed Statistics -->
+        <div class="bg-card rounded-lg border border-gray-800">
+          <div class="p-4 border-b border-gray-800">
+            <h3 class="text-lg font-semibold flex items-center">
+              <i class="fas fa-chart-bar text-blue-500 mr-2"></i>
+              <span>Operational Summary</span>
+            </h3>
+          </div>
+          <div class="p-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+              <div class="space-y-4">
+                <h4 class="font-semibold text-gray-100 text-lg">
+                  Incident Statistics
+                </h4>
+                <div class="space-y-3">
+                  <div
+                    class="flex justify-between items-center p-3 bg-graybg rounded-lg"
+                  >
+                    <span class="text-sm text-gray-400"
+                      >Total Incidents (7 days)</span
+                    >
+                    <span class="font-bold text-lg">108</span>
+                  </div>
+                  <div
+                    class="flex justify-between items-center p-3 bg-graybg rounded-lg"
+                  >
+                    <span class="text-sm text-gray-400">Average per day</span>
+                    <span class="font-bold text-lg">15.4</span>
+                  </div>
+                  <div
+                    class="flex justify-between items-center p-3 bg-graybg rounded-lg"
+                  >
+                    <span class="text-sm text-gray-400">Resolution rate</span>
+                    <span class="font-bold text-lg text-green-400">88.9%</span>
+                  </div>
+                  <div
+                    class="flex justify-between items-center p-3 bg-graybg rounded-lg"
+                  >
+                    <span class="text-sm text-gray-400"
+                      >Critical incidents</span
+                    >
+                    <span class="font-bold text-lg text-red-400">12</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="space-y-4">
+                <h4 class="font-semibold text-gray-100 text-lg">
+                  Threat Detection
+                </h4>
+                <div class="space-y-3">
+                  <div
+                    class="flex justify-between items-center p-3 bg-graybg rounded-lg"
+                  >
+                    <span class="text-sm text-gray-400"
+                      >Total Threats Detected</span
+                    >
+                    <span class="font-bold text-lg">96</span>
+                  </div>
+                  <div
+                    class="flex justify-between items-center p-3 bg-graybg rounded-lg"
+                  >
+                    <span class="text-sm text-gray-400">Verified Threats</span>
+                    <span class="font-bold text-lg text-green-400">74</span>
+                  </div>
+                  <div
+                    class="flex justify-between items-center p-3 bg-graybg rounded-lg"
+                  >
+                    <span class="text-sm text-gray-400">False Positives</span>
+                    <span class="font-bold text-lg text-yellow-400">22</span>
+                  </div>
+                  <div
+                    class="flex justify-between items-center p-3 bg-graybg rounded-lg"
+                  >
+                    <span class="text-sm text-gray-400"
+                      >High Confidence (>90%)</span
+                    >
+                    <span class="font-bold text-lg text-blue-400">58</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="space-y-4">
+                <h4 class="font-semibold text-gray-100 text-lg">
+                  Coverage Metrics
+                </h4>
+                <div class="space-y-3">
+                  <div
+                    class="flex justify-between items-center p-3 bg-graybg rounded-lg"
+                  >
+                    <span class="text-sm text-gray-400"
+                      >Active Surveillance Areas</span
+                    >
+                    <span class="font-bold text-lg">36</span>
+                  </div>
+                  <div
+                    class="flex justify-between items-center p-3 bg-graybg rounded-lg"
+                  >
+                    <span class="text-sm text-gray-400"
+                      >Online Video Feeds</span
+                    >
+                    <span class="font-bold text-lg">5/6</span>
+                  </div>
+                  <div
+                    class="flex justify-between items-center p-3 bg-graybg rounded-lg"
+                  >
+                    <span class="text-sm text-gray-400">Coverage Area</span>
+                    <span class="font-bold text-lg">923,768 km²</span>
+                  </div>
+                  <div
+                    class="flex justify-between items-center p-3 bg-graybg rounded-lg"
+                  >
+                    <span class="text-sm text-gray-400">Active Sensors</span>
+                    <span class="font-bold text-lg text-green-400"
+                      >142/150</span
+                    >
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Performance Alerts -->
+        <div class="bg-card rounded-lg border border-gray-800">
+          <div class="p-4 border-b border-gray-800">
+            <h3 class="text-lg font-semibold flex items-center">
+              <i class="fas fa-bell text-yellow-500 mr-2"></i>
+              <span>Recent Performance Alerts</span>
+            </h3>
+          </div>
+          <div class="p-4">
+            <div class="space-y-3">
+              <div
+                class="flex items-center space-x-4 p-3 bg-yellow-500 bg-opacity-5 border border-yellow-500 border-opacity-20 rounded-lg"
+              >
+                <div class="w-2 h-2 bg-yellow-500 rounded-full"></div>
+                <div class="flex-1">
+                  <p class="text-sm font-medium">
+                    Network latency spike detected
+                  </p>
+                  <p class="text-xs text-gray-400">
+                    Camera feed Alpha-1 experiencing 200ms delay • 15 min ago
+                  </p>
+                </div>
+              </div>
+
+              <div
+                class="flex items-center space-x-4 p-3 bg-red-500 bg-opacity-5 border border-red-500 border-opacity-20 rounded-lg"
+              >
+                <div class="w-2 h-2 bg-red-500 rounded-full"></div>
+                <div class="flex-1">
+                  <p class="text-sm font-medium">AI model confidence drop</p>
+                  <p class="text-xs text-gray-400">
+                    Vehicle detection model showing 78% accuracy • 1h ago
+                  </p>
+                </div>
+              </div>
+
+              <div
+                class="flex items-center space-x-4 p-3 bg-green-500 bg-opacity-5 border border-green-500 border-opacity-20 rounded-lg"
+              >
+                <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                <div class="flex-1">
+                  <p class="text-sm font-medium">
+                    System optimization completed
+                  </p>
+                  <p class="text-xs text-gray-400">
+                    Response time improved by 15% after maintenance • 2h ago
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Overlay -->
+    <div
+      id="sidebarOverlay"
+      class="fixed inset-0 z-40 bg-black bg-opacity-50 lg:hidden hidden"
+    ></div>
+
+    <script>
+      // Initialize charts and page functionality
+      document.addEventListener("DOMContentLoaded", function () {
+        initializeCharts();
+        setupSidebar();
+        setupFilters();
+      });
+
+      function initializeCharts() {
+        // Incident Trends Chart
+        const incidentCtx = document
+          .getElementById("incidentTrendsChart")
+          .getContext("2d");
+        new Chart(incidentCtx, {
+          type: "line",
+          data: {
+            labels: [
+              "Jun 22",
+              "Jun 23",
+              "Jun 24",
+              "Jun 25",
+              "Jun 26",
+              "Jun 27",
+              "Jun 28",
+            ],
+            datasets: [
+              {
+                label: "Incidents",
+                data: [12, 15, 8, 18, 22, 14, 19],
+                borderColor: "#3b82f6",
+                backgroundColor: "rgba(59, 130, 246, 0.1)",
+                fill: true,
+                tension: 0.3,
+              },
+              {
+                label: "Threats",
+                data: [8, 12, 6, 15, 18, 11, 16],
+                borderColor: "#ef4444",
+                backgroundColor: "rgba(239, 68, 68, 0.1)",
+                fill: true,
+                tension: 0.3,
+              },
+              {
+                label: "Resolved",
+                data: [10, 13, 9, 16, 20, 15, 12],
+                borderColor: "#10b981",
+                backgroundColor: "rgba(16, 185, 129, 0.1)",
+                fill: true,
+                tension: 0.3,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            plugins: {
+              legend: {
+                labels: {
+                  color: "#9ca3af",
+                },
+              },
+            },
+            scales: {
+              x: {
+                ticks: {
+                  color: "#9ca3af",
+                },
+                grid: {
+                  color: "#374151",
+                },
+              },
+              y: {
+                ticks: {
+                  color: "#9ca3af",
+                },
+                grid: {
+                  color: "#374151",
+                },
+              },
+            },
+          },
+        });
+
+        // Threat Distribution Chart
+        const threatCtx = document
+          .getElementById("threatDistributionChart")
+          .getContext("2d");
+        new Chart(threatCtx, {
+          type: "doughnut",
+          data: {
+            labels: [
+              "Human Detection",
+              "Vehicle Detection",
+              "Suspicious Behavior",
+              "Unauthorized Entry",
+              "Other",
+            ],
+            datasets: [
+              {
+                data: [35, 25, 20, 12, 8],
+                backgroundColor: [
+                  "#3b82f6",
+                  "#10b981",
+                  "#f59e0b",
+                  "#ef4444",
+                  "#8b5cf6",
+                ],
+                borderWidth: 2,
+                borderColor: "#171717",
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            plugins: {
+              legend: {
+                position: "bottom",
+                labels: {
+                  color: "#9ca3af",
+                  padding: 20,
+                },
+              },
+            },
+          },
+        });
+
+        // Regional Activity Chart
+        const regionalCtx = document
+          .getElementById("regionalActivityChart")
+          .getContext("2d");
+        new Chart(regionalCtx, {
+          type: "bar",
+          data: {
+            labels: ["Lagos", "Abuja", "Kano", "Port Harcourt", "Ibadan"],
+            datasets: [
+              {
+                label: "Incidents",
+                data: [45, 32, 28, 22, 18],
+                backgroundColor: "#3b82f6",
+              },
+              {
+                label: "Threats",
+                data: [38, 28, 24, 19, 15],
+                backgroundColor: "#ef4444",
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            plugins: {
+              legend: {
+                labels: {
+                  color: "#9ca3af",
+                },
+              },
+            },
+            scales: {
+              x: {
+                ticks: {
+                  color: "#9ca3af",
+                },
+                grid: {
+                  color: "#374151",
+                },
+              },
+              y: {
+                ticks: {
+                  color: "#9ca3af",
+                },
+                grid: {
+                  color: "#374151",
+                },
+              },
+            },
+          },
+        });
+      }
+
+      function setupSidebar() {
+        const toggleSidebar = document.getElementById("toggleSidebar");
+        const sidebar = document.querySelector("aside");
+        const overlay = document.getElementById("sidebarOverlay");
+        const mainContent = document.getElementById("main-content");
+
+        if (toggleSidebar) {
+          toggleSidebar.addEventListener("click", function () {
+            sidebar.classList.toggle("-translate-x-full");
+            overlay.classList.toggle("hidden");
+            mainContent.classList.toggle("lg:ml-64");
+          });
+        }
+
+        if (overlay) {
+          overlay.addEventListener("click", function () {
+            sidebar.classList.add("-translate-x-full");
+            overlay.classList.add("hidden");
+            mainContent.classList.add("lg:ml-64");
+          });
+        }
+      }
+
+      function setupFilters() {
+        const timeRange = document.getElementById("timeRange");
+
+        if (timeRange) {
+          timeRange.addEventListener("change", function () {
+            console.log("Time range changed to:", this.value);
+            // In a real application, this would trigger data refresh
+          });
+        }
+      }
+
+      // Auto-refresh functionality
+      setInterval(function () {
+        // Update timestamps and any real-time data
+        console.log("Auto-refreshing analytics data...");
+      }, 30000); // Refresh every 30 seconds
+    </script>
+  </body>
+</html>

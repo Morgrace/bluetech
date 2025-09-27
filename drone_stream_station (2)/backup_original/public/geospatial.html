@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Geospatial Intelligence - Port Harcourt</title>
+
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            fontFamily: { sans: ["Inter", "sans-serif"] },
+            colors: {
+              primary: "#2563eb",
+              darkbg: "#0a0a0a",
+              card: "#171717",
+            },
+          },
+        },
+      };
+    </script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- MapLibre -->
+    <link
+      href="https://unpkg.com/maplibre-gl@2.4.0/dist/maplibre-gl.css"
+      rel="stylesheet"
+    />
+    <script src="https://unpkg.com/maplibre-gl@2.4.0/dist/maplibre-gl.js"></script>
+
+    <!-- FontAwesome -->
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+      rel="stylesheet"
+    />
+
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+      }
+      #map {
+        height: 100%;
+        width: 100%;
+        border-radius: 12px;
+      }
+
+      /* Pulsing Marker */
+      .pulse-marker {
+        width: 18px;
+        height: 18px;
+        background: rgba(220, 38, 38, 0.9);
+        border-radius: 50%;
+        position: relative;
+      }
+      .pulse-marker::after {
+        content: "";
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: rgba(220, 38, 38, 0.4);
+        position: absolute;
+        top: 0;
+        left: 0;
+        animation: pulse 1.5s infinite;
+      }
+      @keyframes pulse {
+        0% {
+          transform: scale(1);
+          opacity: 0.8;
+        }
+        70% {
+          transform: scale(2.5);
+          opacity: 0;
+        }
+        100% {
+          transform: scale(1);
+          opacity: 0;
+        }
+      }
+
+      /* Scroll bar */
+      .scroll-thin::-webkit-scrollbar {
+        width: 6px;
+      }
+      .scroll-thin::-webkit-scrollbar-thumb {
+        background: rgba(107, 114, 128, 0.7);
+        border-radius: 3px;
+      }
+      .scroll-thin::-webkit-scrollbar-track {
+        background: transparent;
+      }
+    </style>
+  </head>
+  <body class="bg-darkbg text-gray-100 h-screen flex">
+    <!-- Sidebar -->
+    <aside
+      class="fixed inset-y-0 left-0 w-64 bg-card border-r border-gray-800 flex flex-col"
+    >
+      <div
+        class="flex items-center justify-between h-16 px-4 border-b border-gray-800"
+      >
+        <h1 class="text-lg font-bold text-sky-400">
+          <i class="fas fa-satellite-dish mr-2"></i>ISR C&C
+        </h1>
+      </div>
+      <nav class="mt-4 flex-1 space-y-1">
+        <a
+          href="dashboard.html"
+          class="flex items-center px-4 py-3 hover:bg-cardAlt"
+          ><i class="fas fa-tachometer-alt mr-3"></i> Dashboard</a
+        >
+        <a
+          href="index.html"
+          class="flex items-center px-4 py-3 hover:bg-cardAlt"
+          ><i class="fas fa-video mr-3"></i> Live Feeds</a
+        >
+        <a
+          href="geospatial.html"
+          class="flex items-center px-4 py-3 bg-cardAlt border-l-2 border-sky-500"
+          ><i class="fas fa-globe mr-3"></i> Geospatial Map</a
+        >
+        <a
+          href="incident.html"
+          class="flex items-center px-4 py-3 hover:bg-cardAlt"
+          ><i class="fas fa-exclamation-triangle mr-3"></i> Incidents</a
+        >
+        <a
+          href="threat.html"
+          class="flex items-center px-4 py-3 hover:bg-cardAlt"
+          ><i class="fas fa-bullseye mr-3"></i> Threat Detection</a
+        >
+
+        <a
+          href="aiDetection.html"
+          class="flex items-center px-4 py-3 hover:bg-graybg"
+          ><i class="fas fa-brain mr-3"></i> AI Detection</a
+        >
+
+        <a
+          href="analytics.html"
+          class="flex items-center px-4 py-3 hover:bg-cardAlt"
+          ><i class="fas fa-chart-line mr-3"></i> Analytics</a
+        >
+        <a
+          href="reports.html"
+          class="flex items-center px-4 py-3 hover:bg-cardAlt"
+          ><i class="fas fa-file-alt mr-3"></i> Reports</a
+        >
+        <a
+          href="users.html"
+          class="flex items-center px-4 py-3 hover:bg-cardAlt"
+          ><i class="fas fa-users mr-3"></i> User Management</a
+        >
+        <a href="logs.html" class="flex items-center px-4 py-3 hover:bg-cardAlt"
+          ><i class="fas fa-terminal mr-3"></i> System Logs</a
+        >
+      </nav>
+      <div class="p-4 border-t border-gray-800">
+        <p class="text-sm text-gray-400">
+          John Doe<br /><span class="text-xs">Admin</span>
+        </p>
+        <a href="#" class="text-xs text-red-500 mt-2 inline-block"
+          ><i class="fas fa-sign-out-alt"></i> Sign Out</a
+        >
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <div class="lg:ml-64 flex-1 flex flex-col">
+      <!-- Header -->
+      <header
+        class="h-16 flex items-center justify-between px-6 bg-card border-b border-gray-700"
+      >
+        <h2 class="font-semibold text-lg">Geospatial Map - Port Harcourt</h2>
+        <div class="flex items-center space-x-4">
+          <span class="bg-red-600 px-4 py-2 rounded-full text-xs font-semibold">
+            <i class="fas fa-bell mr-1"></i>3 Alerts
+          </span>
+          <span
+            class="bg-green-700 px-4 py-2 rounded-full text-xs font-semibold"
+          >
+            <i class="fas fa-check-circle mr-1"></i>All Systems Operational
+          </span>
+        </div>
+      </header>
+
+      <!-- Map + Right Panel -->
+      <div class="flex-1 p-6 flex gap-6">
+        <!-- Map -->
+        <div class="flex-1 relative rounded-lg overflow-hidden shadow-lg">
+          <div id="map"></div>
+
+          <!-- Search + dropdown -->
+          <div class="absolute top-5 left-1/2 -translate-x-1/2 flex gap-2">
+            <input
+              type="text"
+              placeholder="Alpha 1"
+              class="px-4 py-2 rounded bg-black bg-opacity-80 border border-gray-700 text-sm w-64 focus:outline-none focus:border-blue-500"
+            />
+            <select
+              id="basemapSelect"
+              class="w-48 bg-black bg-opacity-80 border border-gray-700 text-gray-200 px-3 py-2 pr-10 rounded text-sm appearance-none"
+            >
+              <option value="dark">Dark Matter</option>
+              <option value="positron">Positron</option>
+              <option value="satellite">Satellite</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Right Panel -->
+        <aside class="w-80 flex flex-col space-y-4">
+          <!-- LatLon info -->
+          <div class="bg-card p-5 shadow-md">
+            <h3 class="font-bold mb-3">
+              <i class="fas fa-info-circle text-blue-400 mr-2"></i>Current View
+            </h3>
+            <p class="mb-2">
+              <i class="fas fa-location-arrow text-red-400 mr-2"></i> Latitude:
+              <span id="lat">4.8242</span>
+            </p>
+            <p class="mb-2">
+              <i class="fas fa-location-arrow text-green-400 mr-2"></i>
+              Longitude: <span id="long">7.0336</span>
+            </p>
+            <p>
+              <i class="fas fa-layer-group text-yellow-400 mr-2"></i> Layer:
+              <span id="layer">Dark Matter</span>
+            </p>
+          </div>
+
+          <!-- Recent Incidents -->
+          <div class="bg-card p-5 shadow-md flex-1 overflow-y-auto scroll-thin">
+            <h3 class="font-bold mb-4 flex items-center">
+              <i class="fas fa-exclamation-circle text-red-400 mr-2"></i> Recent
+              Incidents
+            </h3>
+
+            <div class="p-4 mb-3 bg-black border-l-4 border-red-500">
+              <div class="flex justify-between items-center">
+                <h4 class="font-semibold text-sm">Crowd formation detected</h4>
+                <span class="bg-red-600 text-[10px] px-2 py-0.5 font-bold"
+                  >OPEN</span
+                >
+              </div>
+              <p class="text-gray-400 text-xs mt-1">
+                Large crowd gathering in market area. AI shows rapid growth.
+              </p>
+              <div class="text-gray-500 text-xs flex items-center mt-2 gap-2">
+                <i class="fas fa-clock"></i> 20d ago
+                <i class="fas fa-map-marker-alt"></i> Kurmi Market, Kano
+                <i class="fas fa-id-badge"></i> ID: ktxudzsv
+              </div>
+            </div>
+
+            <div class="p-4 mb-3 bg-black border-l-4 border-green-500">
+              <div class="flex justify-between items-center">
+                <h4 class="font-semibold text-sm">Vehicle convoy anomaly</h4>
+                <span class="bg-green-600 text-[10px] px-2 py-0.5 font-bold"
+                  >RESOLVED</span
+                >
+              </div>
+              <p class="text-gray-400 text-xs mt-1">
+                Detected unusual convoy on Lagos-Ibadan highway.
+              </p>
+              <div class="text-gray-500 text-xs flex items-center mt-2 gap-2">
+                <i class="fas fa-clock"></i> 20d ago
+                <i class="fas fa-road"></i> Lagos-Ibadan Expressway
+                <i class="fas fa-id-badge"></i> ID: zmdizjgn
+              </div>
+            </div>
+
+            <div class="p-4 mb-3 bg-black border-l-4 border-yellow-400">
+              <div class="flex justify-between items-center">
+                <h4 class="font-semibold text-sm">
+                  Pipeline corridor intrusion
+                </h4>
+                <span class="bg-yellow-500 text-[10px] px-2 py-0.5 font-bold"
+                  >IN PROGRESS</span
+                >
+              </div>
+              <p class="text-gray-400 text-xs mt-1">
+                Individuals walking close to restricted pipeline perimeter.
+              </p>
+              <div class="text-gray-500 text-xs flex items-center mt-2 gap-2">
+                <i class="fas fa-clock"></i> 20d ago
+                <i class="fas fa-map-marker-alt"></i> Lagos-Kano Pipeline
+                <i class="fas fa-id-badge"></i> ID: alx0f0hb
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="./geospatialScript.js"></script>
+  </body>
+</html>

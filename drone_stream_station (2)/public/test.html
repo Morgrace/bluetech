@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Agora Stream Viewer</title>
+    <script src="https://download.agora.io/sdk/release/AgoraRTC_N.js"></script>
+  </head>
+  <body>
+    <div id="player" style="width:640px; height:360px; background:#000;"></div>
+    <button onclick="startStream()">Start Viewing</button>
+
+    <script>
+      const APP_ID = "833bbc22ca7c4f5cbe974e2f808b9d0e"; 
+      const CHANNEL = "cam stream"; // CORRECTED: This must be the channel name
+      const TOKEN = "007eJxTYNgj+Vny+dejj8wPRSTfytU96LHaukxxl7E7X7SNvEauyEwFBgtj46SkZCOj5ETzZJM00+SkVEtzk1SjNAsDiyTLFIPUc8dOZzQEMjKo5kxhYIRCEJ+LITkxV6G4pCg1MZeBAQD6YyFd"; 
+
+      const client = AgoraRTC.createClient({ mode: "live", codec: "h264" });
+
+      async function startStream() {
+        try {
+          console.log("Joining channel:", CHANNEL);
+          client.setClientRole("audience"); // ensure we are an audience
+          await client.join(APP_ID, CHANNEL, TOKEN, null);
+          console.log("Joined successfully");
+
+          client.on("user-published", async (user, mediaType) => {
+            console.log("User published:", user.uid, mediaType);
+            await client.subscribe(user, mediaType);
+            console.log("Subscribed to:", mediaType);
+
+            if (mediaType === "video") {
+              user.videoTrack.play("player");
+              console.log("Playing remote video");
+            }
+            if (mediaType === "audio") {
+              user.audioTrack.play();
+              console.log("Playing remote audio");
+            }
+          });
+
+        } catch (error) {
+          console.error("Error starting stream:", error);
+        }
+      }
+    </script>
+  </body>
+</html>

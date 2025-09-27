@@ -1,0 +1,12 @@
+{
+  "dependencies": {
+    "@ffmpeg-installer/ffmpeg": "^1.1.0",
+    "@u4/opencv-build": "^1.1.1",
+    "canvas": "^3.2.0",
+    "express": "^5.1.0",
+    "fluent-ffmpeg": "^2.1.3",
+    "mqtt": "^5.14.0",
+    "socket.io": "^4.8.1",
+    "tesseract.js": "^6.0.1"
+  }
+}
